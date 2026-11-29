@@ -428,12 +428,12 @@ export default function StudentDashboard() {
   // Submit community post
   const handleCreatePost = async (e) => {
     e.preventDefault();
-    if (!postText.trim()) return;
+    if (!postText.trim() && !postImage) return;
 
     setPostSubmitting(true);
     try {
       const newPost = await postsAPI.createPost({
-        content: postText.trim(),
+        content: postText.trim() || "",
         image: postImage,
         category: postCategory,
       });
@@ -1500,7 +1500,7 @@ export default function StudentDashboard() {
 
                     <button
                       type="submit"
-                      disabled={postSubmitting || !postText.trim()}
+                      disabled={postSubmitting || (!postText.trim() && !postImage)}
                       className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-xs shadow-blue-600/20"
                     >
                       {postSubmitting ? (
@@ -1793,7 +1793,7 @@ export default function StudentDashboard() {
 
                 <button
                   type="submit"
-                  disabled={postSubmitting || !postText.trim()}
+                  disabled={postSubmitting || (!postText.trim() && !postImage)}
                   className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-xs"
                 >
                   <Send className="w-3.5 h-3.5" />

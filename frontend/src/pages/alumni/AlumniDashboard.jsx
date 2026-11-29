@@ -390,12 +390,12 @@ export default function AlumniDashboard() {
 
   const handleCreatePost = async (e) => {
     e.preventDefault();
-    if (!postText.trim()) return;
+    if (!postText.trim() && !postImage) return;
 
     setPostSubmitting(true);
     try {
       const newPost = await postsAPI.createPost({
-        content: postText.trim(),
+        content: postText.trim() || "",
         image: postImage,
         category: postCategory,
       });
@@ -1272,7 +1272,7 @@ export default function AlumniDashboard() {
 
                       <button
                         type="submit"
-                        disabled={postSubmitting || !postText.trim()}
+                        disabled={postSubmitting || (!postText.trim() && !postImage)}
                         className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
