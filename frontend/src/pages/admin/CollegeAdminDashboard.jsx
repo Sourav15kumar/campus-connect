@@ -187,6 +187,7 @@ export default function CollegeAdminDashboard() {
   const [simplePostUploading, setSimplePostUploading] = useState(false);
   const [simplePostSubmitting, setSimplePostSubmitting] = useState(false);
   const [showSimplePostModal, setShowSimplePostModal] = useState(false);
+  const [selectedFullImage, setSelectedFullImage] = useState(null);
 
   const handleOpenSimplePost = (target = "overview") => {
     setSimplePostTarget(target);
@@ -1590,40 +1591,48 @@ export default function CollegeAdminDashboard() {
               {campusPostsLoading ? (
                 <div className="py-8 text-center text-xs text-slate-400">Loading campus posts...</div>
               ) : campusPosts.length > 0 ? (
-                <div className="space-y-6 max-w-3xl mx-auto w-full flex flex-col">
+                <div className="space-y-4 max-w-3xl mx-auto w-full flex flex-col">
                   {campusPosts.map((post) => (
                     <div
                       key={post._id}
-                      className="bg-white rounded-3xl border-2 border-slate-200/90 hover:border-blue-500 shadow-md hover:shadow-xl transition-all duration-200 overflow-hidden flex flex-col justify-between border-l-[6px] border-l-blue-600 ring-1 ring-slate-900/5 group"
+                      className="bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group"
                     >
-                      {/* Full Image Display Without Cropping */}
+                      {/* Image Preview with Click-to-Zoom Lightbox */}
                       {post.image && (
-                        <div className="w-full max-h-[650px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-50 border-b border-slate-200 flex items-center justify-center p-3 sm:p-5">
+                        <div
+                          onClick={() => setSelectedFullImage(getMediaUrl(post.image))}
+                          className="w-full max-h-[360px] overflow-hidden bg-slate-900/5 border-b border-slate-100 flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                          title="Click to view full image"
+                        >
                           <img
                             src={getMediaUrl(post.image)}
                             alt="Post Visual"
-                            className="w-full h-auto max-h-[620px] object-contain block mx-auto rounded-2xl shadow-sm border border-slate-200/80 group-hover:scale-[1.01] transition-transform"
+                            className="w-full h-auto max-h-[350px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                             loading="lazy"
                           />
+                          <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                            <Eye className="w-3 h-3" />
+                            <span>View Full Image</span>
+                          </div>
                         </div>
                       )}
 
-                      <div className="p-6">
+                      <div className="p-5">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                              <Building2 className="w-5 h-5" />
+                            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                              <Building2 className="w-4 h-4" />
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-sm text-slate-900">
+                                <span className="font-bold text-xs sm:text-sm text-slate-900">
                                   {post.authorName || "College Administration"}
                                 </span>
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 uppercase font-mono">
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200 uppercase font-mono">
                                   {post.authorRole === "college_admin" ? "Official College" : post.authorRole}
                                 </span>
                               </div>
-                              <span className="text-[11px] text-slate-400">
+                              <span className="text-[10px] text-slate-400">
                                 {new Date(post.createdAt).toLocaleDateString("en-IN", {
                                   month: "short",
                                   day: "numeric",
@@ -1633,23 +1642,23 @@ export default function CollegeAdminDashboard() {
                             </div>
                           </div>
 
-                          <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
                             {post.category || "Announcement"}
                           </span>
                         </div>
 
                         {post.content && (
-                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line font-sans mb-1">
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line font-sans">
                             {post.content}
                           </p>
                         )}
                       </div>
 
-                      <div className="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-                        <span className="font-mono text-slate-500">ID: {post._id.slice(-6)}</span>
+                      <div className="bg-slate-50 px-5 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span className="font-mono text-slate-400 text-[11px]">ID: {post._id.slice(-6)}</span>
                         <button
                           onClick={() => handleDeleteSimplePost(post._id)}
-                          className="text-rose-600 hover:text-white hover:bg-rose-600 p-2 rounded-xl transition-all border border-rose-200 hover:border-rose-600 shadow-2xs cursor-pointer"
+                          className="text-rose-600 hover:text-white hover:bg-rose-600 p-1.5 rounded-lg transition-all border border-rose-200 hover:border-rose-600 shadow-2xs cursor-pointer"
                           title="Delete Post"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1998,17 +2007,27 @@ export default function CollegeAdminDashboard() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleOpenSimplePost("events")}
-                className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-blue-600/20 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Create Post (Image + Text)</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleOpenSimplePost("events")}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Quick Post (Image + Text)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEventModal(true)}
+                  className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-blue-600/20 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Post Event with Details</span>
+                </button>
+              </div>
             </div>
 
-            {/* Events Stream (Arranged Vertically One-by-One with Full Image & Clear Side Border) */}
+            {/* Events Stream (Arranged Vertically One-by-One with Full Image Preview & Zoom Modal) */}
             {eventsLoading ? (
               <div className="py-12 text-center text-slate-500 text-xs">Loading campus events...</div>
             ) : events.length > 0 ? (
@@ -2016,16 +2035,24 @@ export default function CollegeAdminDashboard() {
                 {events.map((ev) => (
                   <div
                     key={ev._id}
-                    className="bg-white rounded-3xl border-2 border-slate-200/90 hover:border-blue-500 shadow-md hover:shadow-xl transition-all duration-200 overflow-hidden flex flex-col justify-between border-l-[6px] border-l-blue-600 ring-1 ring-slate-900/5 group"
+                    className="bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group"
                   >
                     {ev.coverImage && (
-                      <div className="w-full max-h-[650px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-50 border-b border-slate-200 flex items-center justify-center p-3 sm:p-5">
+                      <div
+                        onClick={() => setSelectedFullImage(getMediaUrl(ev.coverImage))}
+                        className="w-full max-h-[360px] overflow-hidden bg-slate-900/5 border-b border-slate-100 flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                        title="Click to view full image"
+                      >
                         <img
                           src={getMediaUrl(ev.coverImage)}
                           alt={ev.title}
-                          className="w-full h-auto max-h-[620px] object-contain block mx-auto rounded-2xl shadow-sm border border-slate-200/80 group-hover:scale-[1.01] transition-transform"
+                          className="w-full h-auto max-h-[350px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                           loading="lazy"
                         />
+                        <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                          <Eye className="w-3 h-3" />
+                          <span>View Full Image</span>
+                        </div>
                       </div>
                     )}
                     <div className="p-6">
@@ -2098,14 +2125,24 @@ export default function CollegeAdminDashboard() {
                 <p className="text-xs text-slate-500 max-w-md mx-auto mb-4">
                   Create campus fests, reunions, hackathons, or placement talks so your students and alumni can participate and stay connected.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => handleOpenSimplePost("events")}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-blue-600/20 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Create First Event Post (Image + Text)</span>
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSimplePost("events")}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Quick Post (Image + Text)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowEventModal(true)}
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-blue-600/20 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Post Event with Details</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -2126,17 +2163,27 @@ export default function CollegeAdminDashboard() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleOpenSimplePost("opportunities")}
-                className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-blue-600/20 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Create Post (Image + Text)</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleOpenSimplePost("opportunities")}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Quick Post (Image + Text)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowOppModal(true)}
+                  className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-blue-600/20 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Post Internship / Job Details</span>
+                </button>
+              </div>
             </div>
 
-            {/* Opportunities Stream (Arranged Vertically One-by-One with Full Image & Clear Side Border) */}
+            {/* Opportunities Stream (Arranged Vertically One-by-One with Full Image Preview & Zoom Modal) */}
             {oppsLoading ? (
               <div className="py-12 text-center text-slate-500 text-xs">Loading opportunities...</div>
             ) : opportunities.length > 0 ? (
@@ -2144,16 +2191,24 @@ export default function CollegeAdminDashboard() {
                 {opportunities.map((opp) => (
                   <div
                     key={opp._id}
-                    className="bg-white rounded-3xl border-2 border-slate-200/90 hover:border-indigo-500 shadow-md hover:shadow-xl transition-all duration-200 overflow-hidden flex flex-col justify-between border-l-[6px] border-l-indigo-600 ring-1 ring-slate-900/5 group"
+                    className="bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group"
                   >
                     {opp.posterImage && (
-                      <div className="w-full max-h-[650px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-50 border-b border-slate-200 flex items-center justify-center p-3 sm:p-5">
+                      <div
+                        onClick={() => setSelectedFullImage(getMediaUrl(opp.posterImage))}
+                        className="w-full max-h-[360px] overflow-hidden bg-slate-900/5 border-b border-slate-100 flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                        title="Click to view full image"
+                      >
                         <img
                           src={getMediaUrl(opp.posterImage)}
                           alt={opp.title}
-                          className="w-full h-auto max-h-[620px] object-contain block mx-auto rounded-2xl shadow-sm border border-slate-200/80 group-hover:scale-[1.01] transition-transform"
+                          className="w-full h-auto max-h-[350px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                           loading="lazy"
                         />
+                        <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                          <Eye className="w-3 h-3" />
+                          <span>View Full Image</span>
+                        </div>
                       </div>
                     )}
                     <div className="p-6">
@@ -2271,14 +2326,24 @@ export default function CollegeAdminDashboard() {
                 <p className="text-xs text-slate-500 max-w-md mx-auto mb-4">
                   Post internships, campus placement openings, or alumni referral drives to help your students secure industry positions.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => handleOpenSimplePost("opportunities")}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-blue-600/20 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Create First Opportunity (Image + Text)</span>
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSimplePost("opportunities")}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Quick Post (Image + Text)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowOppModal(true)}
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-blue-600/20 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Post Internship / Job Details</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -2299,17 +2364,27 @@ export default function CollegeAdminDashboard() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleOpenSimplePost("notices")}
-                className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-blue-600/20 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Create Post (Image + Text)</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleOpenSimplePost("notices")}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Quick Post (Image + Text)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowNoticeModal(true)}
+                  className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm shadow-blue-600/20 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Publish Academic Notice</span>
+                </button>
+              </div>
             </div>
 
-            {/* Notices & Posts Stream (Arranged Vertically One-by-One with Full Image & Clear Side Border) */}
+            {/* Notices & Posts Stream (Arranged Vertically One-by-One with Full Image Preview & Zoom Modal) */}
             {noticesLoading ? (
               <div className="py-12 text-center text-slate-500 text-xs">Loading campus notices...</div>
             ) : notices.length > 0 ? (
@@ -2317,17 +2392,25 @@ export default function CollegeAdminDashboard() {
                 {notices.map((n) => (
                     <div
                       key={n._id}
-                      className="bg-white rounded-3xl border-2 border-slate-200/90 hover:border-emerald-500 shadow-md hover:shadow-xl transition-all duration-200 overflow-hidden flex flex-col justify-between border-l-[6px] border-l-emerald-600 ring-1 ring-slate-900/5 group"
+                      className="bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group"
                     >
                       {/* Full Image Display for Notice Circulars / Flyers */}
                       {n.documentUrl && /\.(png|jpe?g|webp|gif)$/i.test(n.documentUrl) ? (
-                        <div className="w-full max-h-[650px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-50 border-b border-slate-200 flex items-center justify-center p-3 sm:p-5">
+                        <div
+                          onClick={() => setSelectedFullImage(getMediaUrl(n.documentUrl))}
+                          className="w-full max-h-[360px] overflow-hidden bg-slate-900/5 border-b border-slate-100 flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                          title="Click to view full image"
+                        >
                           <img
                             src={getMediaUrl(n.documentUrl)}
                             alt={n.title}
-                            className="w-full h-auto max-h-[620px] object-contain block mx-auto rounded-2xl shadow-sm border border-slate-200/80 group-hover:scale-[1.01] transition-transform"
+                            className="w-full h-auto max-h-[350px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                             loading="lazy"
                           />
+                          <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                            <Eye className="w-3 h-3" />
+                            <span>View Full Image</span>
+                          </div>
                         </div>
                       ) : null}
 
@@ -2419,14 +2502,24 @@ export default function CollegeAdminDashboard() {
                 <p className="text-xs text-slate-500 max-w-md mx-auto mb-4">
                   Publish semester datesheets, exam timetables, or academic circulars. Notices auto-expire after 14 days.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => handleOpenSimplePost("notices")}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-blue-600/20 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Create First Academic Notice (Image + Text)</span>
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSimplePost("notices")}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Quick Post (Image + Text)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowNoticeModal(true)}
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm shadow-blue-600/20 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Publish Academic Notice</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -4310,6 +4403,30 @@ alumni2@yahoo.com, Sneha Patel, 2021, Mechanical, Tata Motors, Lead Engineer`}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Lightbox Modal for flyers, notice circulars & photos */}
+      {selectedFullImage && (
+        <div
+          onClick={() => setSelectedFullImage(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="relative max-w-5xl max-h-[92vh] flex flex-col items-center cursor-default">
+            <button
+              type="button"
+              onClick={() => setSelectedFullImage(null)}
+              className="absolute -top-11 right-0 sm:-right-11 p-2 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition cursor-pointer"
+              title="Close full view"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={selectedFullImage}
+              alt="Full Resolution View"
+              className="max-h-[88vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl border border-white/10"
+            />
           </div>
         </div>
       )}

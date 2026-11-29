@@ -152,6 +152,7 @@ export default function AlumniDashboard() {
   const [chatRecipientId, setChatRecipientId] = useState(null);
   const [notification, setNotification] = useState("");
   const [error, setError] = useState("");
+  const [selectedFullImage, setSelectedFullImage] = useState(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [readNotificationIds, setReadNotificationIds] = useState(() => new Set());
   const notificationsRef = useRef(null);
@@ -1345,13 +1346,21 @@ export default function AlumniDashboard() {
                           </p>
 
                           {post.image && (
-                            <div className="mb-4 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 max-h-[650px] flex items-center justify-center p-1 sm:p-2">
+                            <div
+                              onClick={() => setSelectedFullImage(getMediaUrl(post.image))}
+                              className="mb-4 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 max-h-[360px] flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                              title="Click to view full image"
+                            >
                               <img
                                 src={getMediaUrl(post.image)}
                                 alt="Post media"
-                                className="w-full h-auto max-h-[650px] object-contain block mx-auto rounded-xl"
+                                className="w-full h-auto max-h-[340px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                                 loading="lazy"
                               />
+                              <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                                <Eye className="w-3 h-3" />
+                                <span>View Full</span>
+                              </div>
                             </div>
                           )}
 
@@ -1507,11 +1516,7 @@ export default function AlumniDashboard() {
                           return (
                             <div
                               key={opp._id}
-                              className={`bg-white p-6 rounded-3xl border-2 shadow-md hover:shadow-xl transition-all duration-200 flex flex-col justify-between border-l-[6px] ring-1 ring-slate-900/5 group ${
-                                isForAlumni
-                                  ? "border-purple-200/90 border-l-purple-600 hover:border-purple-400"
-                                  : "border-slate-200/90 border-l-indigo-600 hover:border-indigo-400"
-                              }`}
+                              className="bg-white p-6 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition flex flex-col justify-between group"
                             >
                               <div>
                                 <div className="flex flex-wrap items-center gap-1.5 mb-2">
@@ -1555,15 +1560,23 @@ export default function AlumniDashboard() {
                                   </div>
                                 )}
 
-                                {/* Full Poster Image Display Without Cropping */}
+                                {/* Poster Image Display with Click-to-Zoom */}
                                 {opp.posterImage && (
-                                  <div className="my-3 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 max-h-[600px] flex items-center justify-center p-1 sm:p-2">
+                                  <div
+                                    onClick={() => setSelectedFullImage(getMediaUrl(opp.posterImage))}
+                                    className="my-3 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 max-h-[340px] flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                                    title="Click to view full image"
+                                  >
                                     <img
                                       src={getMediaUrl(opp.posterImage)}
                                       alt={opp.title}
-                                      className="w-full h-auto max-h-[600px] object-contain block mx-auto rounded-xl"
+                                      className="w-full h-auto max-h-[320px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                                       loading="lazy"
                                     />
+                                    <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                                      <Eye className="w-3 h-3" />
+                                      <span>View Full</span>
+                                    </div>
                                   </div>
                                 )}
 
@@ -1615,7 +1628,7 @@ export default function AlumniDashboard() {
                       {campusEvents.map((ev) => (
                         <div
                           key={ev._id}
-                          className="bg-white p-6 rounded-3xl border-2 border-slate-200/90 border-l-[6px] border-l-blue-600 shadow-md hover:shadow-xl transition-all duration-200 ring-1 ring-slate-900/5 group"
+                          className="bg-white p-6 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition group"
                         >
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase font-mono">
@@ -1630,15 +1643,23 @@ export default function AlumniDashboard() {
                             {ev.title}
                           </h4>
 
-                          {/* Full Event Cover Image Without Cropping */}
+                          {/* Event Cover Image with Click-to-Zoom */}
                           {ev.coverImage && (
-                            <div className="my-3 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 max-h-[600px] flex items-center justify-center p-1 sm:p-2">
+                            <div
+                              onClick={() => setSelectedFullImage(getMediaUrl(ev.coverImage))}
+                              className="my-3 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 max-h-[340px] flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                              title="Click to view full image"
+                            >
                               <img
                                 src={getMediaUrl(ev.coverImage)}
                                 alt={ev.title}
-                                className="w-full h-auto max-h-[600px] object-contain block mx-auto rounded-xl"
+                                className="w-full h-auto max-h-[320px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                                 loading="lazy"
                               />
+                              <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                                <Eye className="w-3 h-3" />
+                                <span>View Full</span>
+                              </div>
                             </div>
                           )}
 
@@ -1705,13 +1726,21 @@ export default function AlumniDashboard() {
                             </p>
 
                             {post.image && (
-                              <div className="mb-4 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 max-h-[650px] flex items-center justify-center p-1 sm:p-2">
+                              <div
+                                onClick={() => setSelectedFullImage(getMediaUrl(post.image))}
+                                className="mb-4 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 max-h-[360px] flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                                title="Click to view full image"
+                              >
                                 <img
                                   src={getMediaUrl(post.image)}
                                   alt="College Announcement media"
-                                  className="w-full h-auto max-h-[650px] object-contain block mx-auto rounded-xl"
+                                  className="w-full h-auto max-h-[340px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                                   loading="lazy"
                                 />
+                                <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                                  <Eye className="w-3 h-3" />
+                                  <span>View Full</span>
+                                </div>
                               </div>
                             )}
                           </div>
@@ -3323,6 +3352,30 @@ export default function AlumniDashboard() {
             setSelectedMemberId(id);
           }}
         />
+      )}
+
+      {/* Fullscreen Lightbox Modal */}
+      {selectedFullImage && (
+        <div
+          onClick={() => setSelectedFullImage(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="relative max-w-5xl max-h-[92vh] flex flex-col items-center cursor-default">
+            <button
+              type="button"
+              onClick={() => setSelectedFullImage(null)}
+              className="absolute -top-11 right-0 sm:-right-11 p-2 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition cursor-pointer"
+              title="Close full view"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={selectedFullImage}
+              alt="Full View"
+              className="max-h-[88vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl border border-white/10"
+            />
+          </div>
+        </div>
       )}
     </div>
   );

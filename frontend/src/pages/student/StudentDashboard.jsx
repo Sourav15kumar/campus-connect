@@ -44,6 +44,7 @@ import {
   Download,
   Trash2,
   UserPlus,
+  Eye,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -139,6 +140,7 @@ export default function StudentDashboard() {
   const [resumeUploading, setResumeUploading] = useState(false);
   const [notification, setNotification] = useState("");
   const [error, setError] = useState("");
+  const [selectedFullImage, setSelectedFullImage] = useState(null);
 
   // Conversations & Notifications State
   const [conversations, setConversations] = useState([]);
@@ -1213,16 +1215,24 @@ export default function StudentDashboard() {
                       {campusEvents.map((ev) => (
                         <div
                           key={ev._id}
-                          className="bg-white rounded-3xl border-2 border-slate-200/90 border-l-[6px] border-l-blue-600 shadow-md hover:shadow-xl transition-all duration-200 overflow-hidden flex flex-col justify-between ring-1 ring-slate-900/5 group"
+                          className="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group"
                         >
                           {ev.coverImage && (
-                            <div className="w-full max-h-[500px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-50 border-b border-slate-200 flex items-center justify-center p-2 sm:p-4">
+                            <div
+                              onClick={() => setSelectedFullImage(getMediaUrl(ev.coverImage))}
+                              className="w-full max-h-[320px] overflow-hidden bg-slate-900/5 border-b border-slate-100 flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                              title="Click to view full image"
+                            >
                               <img
                                 src={getMediaUrl(ev.coverImage)}
                                 alt={ev.title}
-                                className="w-full h-auto max-h-[480px] object-contain block mx-auto rounded-xl shadow-xs border border-slate-200/80 group-hover:scale-[1.01] transition-transform"
+                                className="w-full h-auto max-h-[300px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                                 loading="lazy"
                               />
+                              <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                                <Eye className="w-3 h-3" />
+                                <span>View Full</span>
+                              </div>
                             </div>
                           )}
 
@@ -1293,16 +1303,24 @@ export default function StudentDashboard() {
                       {opportunities.map((opp) => (
                         <div
                           key={opp._id}
-                          className="bg-white rounded-3xl border-2 border-slate-200/90 border-l-[6px] border-l-indigo-600 shadow-md hover:shadow-xl transition-all duration-200 overflow-hidden flex flex-col justify-between ring-1 ring-slate-900/5 group"
+                          className="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group"
                         >
                           {opp.posterImage && (
-                            <div className="w-full max-h-[500px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-50 border-b border-slate-200 flex items-center justify-center p-2 sm:p-4">
+                            <div
+                              onClick={() => setSelectedFullImage(getMediaUrl(opp.posterImage))}
+                              className="w-full max-h-[320px] overflow-hidden bg-slate-900/5 border-b border-slate-100 flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                              title="Click to view full image"
+                            >
                               <img
                                 src={getMediaUrl(opp.posterImage)}
                                 alt={opp.title}
-                                className="w-full h-auto max-h-[480px] object-contain block mx-auto rounded-xl shadow-xs border border-slate-200/80 group-hover:scale-[1.01] transition-transform"
+                                className="w-full h-auto max-h-[300px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                                 loading="lazy"
                               />
+                              <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                                <Eye className="w-3 h-3" />
+                                <span>View Full</span>
+                              </div>
                             </div>
                           )}
 
@@ -1620,13 +1638,21 @@ export default function StudentDashboard() {
 
                             {/* Attached Image */}
                             {post.image && (
-                              <div className="rounded-2xl overflow-hidden border border-slate-200 max-h-[650px] bg-slate-900/5 my-3 flex items-center justify-center p-1 sm:p-2">
+                              <div
+                                onClick={() => setSelectedFullImage(getMediaUrl(post.image))}
+                                className="rounded-2xl overflow-hidden border border-slate-200 max-h-[360px] bg-slate-900/5 my-3 flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                                title="Click to view full image"
+                              >
                                 <img
                                   src={getMediaUrl(post.image)}
                                   alt="Post visual"
-                                  className="w-full h-auto max-h-[650px] object-contain block mx-auto rounded-xl"
+                                  className="w-full h-auto max-h-[340px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                                   loading="lazy"
                                 />
+                                <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                                  <Eye className="w-3 h-3" />
+                                  <span>View Full</span>
+                                </div>
                               </div>
                             )}
 
@@ -1816,13 +1842,21 @@ export default function StudentDashboard() {
                       </p>
 
                       {post.image && (
-                        <div className="rounded-2xl overflow-hidden border border-slate-200 max-h-[650px] bg-slate-900/5 my-3 flex items-center justify-center p-1 sm:p-2">
+                        <div
+                          onClick={() => setSelectedFullImage(getMediaUrl(post.image))}
+                          className="rounded-2xl overflow-hidden border border-slate-200 max-h-[360px] bg-slate-900/5 my-3 flex items-center justify-center p-2 relative group/img cursor-zoom-in"
+                          title="Click to view full image"
+                        >
                           <img
                             src={getMediaUrl(post.image)}
                             alt="Post visual"
-                            className="w-full h-auto max-h-[650px] object-contain block mx-auto rounded-xl"
+                            className="w-full h-auto max-h-[340px] object-contain block mx-auto rounded-xl transition-transform group-hover/img:scale-[1.02]"
                             loading="lazy"
                           />
+                          <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                            <Eye className="w-3 h-3" />
+                            <span>View Full</span>
+                          </div>
                         </div>
                       )}
 
@@ -2069,7 +2103,7 @@ export default function StudentDashboard() {
                 {academicNotices.map((n) => (
                   <div
                     key={n._id}
-                    className="bg-white rounded-3xl border-2 border-slate-200/90 border-l-[6px] border-l-emerald-600 p-5 sm:p-6 shadow-md hover:shadow-xl transition-all duration-200 flex flex-col justify-between ring-1 ring-slate-900/5 group"
+                    className="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition p-5 sm:p-6 flex flex-col justify-between group"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2">
@@ -2101,13 +2135,21 @@ export default function StudentDashboard() {
 
                     {/* Notice Image / Document Display */}
                     {n.documentUrl && /\.(png|jpe?g|webp|gif)$/i.test(n.documentUrl) ? (
-                      <div className="w-full max-h-[500px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-50 border border-slate-200 rounded-2xl flex items-center justify-center p-2 sm:p-4 my-2">
+                      <div
+                        onClick={() => setSelectedFullImage(getMediaUrl(n.documentUrl))}
+                        className="w-full max-h-[320px] overflow-hidden bg-slate-900/5 border border-slate-200 rounded-xl flex items-center justify-center p-2 my-2 relative group/img cursor-zoom-in"
+                        title="Click to view full image"
+                      >
                         <img
                           src={getMediaUrl(n.documentUrl)}
                           alt={n.title}
-                          className="w-full h-auto max-h-[480px] object-contain block mx-auto rounded-xl shadow-xs"
+                          className="w-full h-auto max-h-[300px] object-contain block mx-auto rounded-lg transition-transform group-hover/img:scale-[1.02]"
                           loading="lazy"
                         />
+                        <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity">
+                          <Eye className="w-3 h-3" />
+                          <span>View Full</span>
+                        </div>
                       </div>
                     ) : n.documentUrl ? (
                       <a
@@ -3239,6 +3281,30 @@ export default function StudentDashboard() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Lightbox Modal */}
+      {selectedFullImage && (
+        <div
+          onClick={() => setSelectedFullImage(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="relative max-w-5xl max-h-[92vh] flex flex-col items-center cursor-default">
+            <button
+              type="button"
+              onClick={() => setSelectedFullImage(null)}
+              className="absolute -top-11 right-0 sm:-right-11 p-2 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition cursor-pointer"
+              title="Close full view"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={selectedFullImage}
+              alt="Full View"
+              className="max-h-[88vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl border border-white/10"
+            />
           </div>
         </div>
       )}
