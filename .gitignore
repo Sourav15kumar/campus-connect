@@ -7,3 +7,5 @@ build/
 coverage/
 *.log
 .vercel/
+backend/uploads/*
+!backend/uploads/.gitkeep

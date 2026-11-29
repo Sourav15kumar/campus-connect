@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Clock,
   Building2,
+  ChevronRight,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { collegeAPI } from "../services/api";
@@ -25,6 +26,7 @@ export default function Register() {
 
   const { register } = useAuth();
 
+  const currentYear = new Date().getFullYear();
   const [role, setRole] = useState(["student", "alumni"].includes(initialRole) ? initialRole : "student");
   const [collegeCode, setCollegeCode] = useState(initialCode);
   const [collegeList, setCollegeList] = useState([]);
@@ -36,8 +38,8 @@ export default function Register() {
     password: "",
     enrollmentNumber: "",
     department: "",
-    admissionYear: new Date().getFullYear(),
-    passingYear: new Date().getFullYear() - 1,
+    admissionYear: currentYear,
+    passingYear: initialRole === "alumni" ? currentYear - 1 : currentYear + 4,
     currentCompany: "",
     designation: "",
     industry: "",
@@ -80,17 +82,25 @@ export default function Register() {
     }
 
     if (!collegeCode) {
-      setError("Please select or specify your college code.");
+      setError("Please select or specify your College Code.");
       return;
     }
 
     setLoading(true);
     try {
+      const isStudent = role === "student";
+      const admYear = formData.admissionYear ? Number(formData.admissionYear) : currentYear;
+      const passYear = isStudent
+        ? (formData.admissionYear ? Number(formData.admissionYear) + 4 : currentYear + 4)
+        : (formData.passingYear ? Number(formData.passingYear) : currentYear - 1);
+
       const res = await register({
         ...formData,
         role,
         collegeCode: collegeCode.toUpperCase().trim(),
-        skills: formData.skills ? formData.skills.split(",").map((s) => s.trim()) : [],
+        admissionYear: isStudent ? admYear : undefined,
+        passingYear: passYear,
+        skills: formData.skills ? formData.skills.split(",").map((s) => s.trim()).filter(Boolean) : [],
       });
 
       if (res.status === "pending") {
@@ -99,10 +109,14 @@ export default function Register() {
           college: res.collegeName || collegeCode,
           status: "pending",
           message:
-            "Your registration request has been submitted to your college administration. Once verified by your admin, you will receive full access.",
+            "Your registration request has been submitted to your college administration. Once verified by your admin, you will receive full access to your campus dashboard.",
         });
       } else {
-        navigate("/dashboard");
+        if (role === "alumni") {
+          navigate("/alumni/dashboard");
+        } else {
+          navigate("/student/dashboard");
+        }
       }
     } catch (err) {
       setError(err.message || "Registration failed. Please check your information.");
@@ -112,150 +126,171 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0d14] text-slate-100 flex items-center justify-center p-6 relative selection:bg-amber-400 selection:text-black">
-      {/* Background Ambience */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[140px]" />
-        <div className="absolute bottom-1/4 left-1/4 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[140px]" />
-      </div>
-
-      <div className="w-full max-w-3xl glass-panel rounded-3xl border border-white/10 p-8 sm:p-12 relative z-10 shadow-2xl">
-        {/* Brand Header */}
-        <div className="flex items-center justify-between mb-8 pb-4 border-b border-white/10">
+    <div className="min-h-screen bg-slate-50 text-slate-800 py-10 px-6 font-sans">
+      <div className="max-w-3xl mx-auto">
+        {/* Top Header */}
+        <div className="flex items-center justify-between mb-8 pb-5 border-b border-slate-200">
           <div
             onClick={() => navigate("/")}
-            className="flex items-center gap-2 cursor-pointer"
+            className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-blue-600 p-[1px]">
-              <div className="w-full h-full bg-[#0a0d14] rounded-lg flex items-center justify-center">
-                <GraduationCap className="w-4 h-4 text-amber-300" />
-              </div>
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm">
+              <GraduationCap className="w-5 h-5" />
             </div>
-            <span className="font-serif font-bold text-lg text-white">CampusConnect</span>
+            <div>
+              <span className="font-serif font-bold text-lg text-slate-900 group-hover:text-blue-600 transition-colors">
+                Campus Connect
+              </span>
+              <span className="block text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
+                Register with College Code
+              </span>
+            </div>
           </div>
 
           <button
-            onClick={() => navigate(collegeCode ? `/login?collegeCode=${collegeCode}` : "/login")}
-            className="text-xs text-slate-400 hover:text-white transition"
+            onClick={() => navigate(collegeCode ? `/login?collegeCode=${collegeCode}&role=${role}` : `/login?role=${role}`)}
+            className="text-xs text-slate-600 hover:text-slate-900"
           >
-            Already have an account? <span className="text-amber-300 font-semibold underline">Sign In</span>
+            Already registered? <span className="text-blue-600 font-semibold underline">Sign In</span>
           </button>
         </div>
 
         {/* Success View if Pending Approval */}
         {successInfo ? (
-          <div className="text-center py-8">
-            <div className="w-16 h-16 rounded-2xl bg-amber-400/10 border border-amber-400/20 text-amber-300 flex items-center justify-center mx-auto mb-4">
+          <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 shadow-xl text-center">
+            <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4">
               <Clock className="w-8 h-8" />
             </div>
-            <h2 className="text-2xl font-serif font-bold text-white mb-2">
-              Registration Submitted!
+            <h2 className="text-2xl font-serif font-bold text-slate-900 mb-2">
+              Registration Submitted for Review!
             </h2>
-            <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed mb-6">
+            <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed mb-6">
               {successInfo.message}
             </p>
-            <div className="p-4 rounded-xl bg-white/5 border border-white/10 max-w-sm mx-auto text-left text-xs space-y-1.5 mb-8">
-              <div>
-                <span className="text-slate-400">Name:</span>{" "}
-                <span className="font-semibold text-white">{successInfo.name}</span>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 max-w-sm mx-auto text-left text-xs space-y-2 mb-8">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Name:</span>
+                <span className="font-semibold text-slate-900">{successInfo.name}</span>
               </div>
-              <div>
-                <span className="text-slate-400">College:</span>{" "}
-                <span className="font-semibold text-amber-300">{successInfo.college}</span>
+              <div className="flex justify-between">
+                <span className="text-slate-500">College:</span>
+                <span className="font-semibold text-blue-700">{successInfo.college}</span>
               </div>
-              <div>
-                <span className="text-slate-400">Status:</span>{" "}
-                <span className="font-semibold text-amber-400 uppercase">Pending Verification</span>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Status:</span>
+                <span className="font-semibold text-amber-600 uppercase">Pending Approval</span>
               </div>
             </div>
             <button
               onClick={() => navigate("/")}
-              className="px-6 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 transition"
+              className="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 transition shadow-sm"
             >
               Back to Home
             </button>
           </div>
         ) : (
-          <div>
+          <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 shadow-xl">
             <div className="text-center mb-8">
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white mb-2">
-                Join Your Campus Network
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider mb-3">
+                <Building2 className="w-3.5 h-3.5" />
+                <span>College Code Enrollment</span>
+              </div>
+              <h2 className="text-3xl font-serif font-bold text-slate-900 mb-2">
+                Register through College Code
               </h2>
-              <p className="text-xs text-slate-400">
-                Connect with verified classmates, alumni mentors, and institutional opportunities.
+              <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                Enter your College Code to link your account directly to your institution's verified directory and dashboard.
               </p>
             </div>
 
             {/* Role Switcher */}
-            <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white/5 border border-white/10 mb-8 max-w-md mx-auto">
+            <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 mb-8 max-w-md mx-auto">
               <button
                 type="button"
-                onClick={() => setRole("student")}
+                onClick={() => {
+                  setRole("student");
+                  setFormData((prev) => ({
+                    ...prev,
+                    admissionYear: currentYear,
+                    passingYear: currentYear + 4,
+                  }));
+                }}
                 className={`py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 ${
                   role === "student"
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/30 font-bold"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-white text-blue-600 shadow-xs font-bold"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <GraduationCap className="w-4 h-4" />
-                <span>Join as Student</span>
+                <span>Register as Student</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setRole("alumni")}
+                onClick={() => {
+                  setRole("alumni");
+                  setFormData((prev) => ({
+                    ...prev,
+                    passingYear: currentYear - 1,
+                  }));
+                }}
                 className={`py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 ${
                   role === "alumni"
-                    ? "bg-amber-400 text-slate-950 shadow-md shadow-amber-400/30 font-bold"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-white text-indigo-600 shadow-xs font-bold"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Users className="w-4 h-4" />
-                <span>Join as Alumni</span>
+                <Briefcase className="w-4 h-4" />
+                <span>Register as Alumni</span>
               </button>
             </div>
 
             {error && (
-              <div className="mb-6 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs flex items-center gap-2.5">
+              <div className="mb-6 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2.5">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             <form onSubmit={handleRegister} className="space-y-6">
-              {/* College Selection */}
-              <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1">
-                  Select Your College *
+              {/* College Code Selection */}
+              <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+                <label className="text-xs font-bold text-slate-900 block mb-1.5 flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-blue-600" />
+                  <span>College Code *</span>
                 </label>
                 <div className="grid sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    required
+                    value={collegeCode}
+                    onChange={(e) => setCollegeCode(e.target.value.toUpperCase().trim())}
+                    placeholder="Enter College Code (e.g. GECU, IITD)"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono uppercase text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                  />
+
                   <select
                     value={collegeCode}
                     onChange={(e) => handleCollegeSelect(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#121622] border border-white/15 text-white text-xs focus:border-amber-400 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                   >
-                    <option value="">-- Choose Registered College --</option>
+                    <option value="">-- Or Choose Registered College --</option>
                     {collegeList.map((col) => (
                       <option key={col._id || col.code} value={col.code}>
                         {col.name} ({col.code})
                       </option>
                     ))}
                   </select>
-
-                  <input
-                    type="text"
-                    value={collegeCode}
-                    onChange={(e) => setCollegeCode(e.target.value.toUpperCase())}
-                    placeholder="Or enter College Code (e.g. IITB)"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white font-mono uppercase text-xs focus:border-amber-400 focus:outline-none placeholder-slate-500"
-                  />
                 </div>
+                <p className="text-[11px] text-slate-500 mt-1.5">
+                  Your account will be linked to this institution's database and administrator.
+                </p>
               </div>
 
               {/* Basic User Account */}
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
                     Full Name *
                   </label>
                   <input
@@ -264,12 +299,12 @@ export default function Register() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Aarav Sharma"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
                     Email Address *
                   </label>
                   <input
@@ -278,36 +313,36 @@ export default function Register() {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="name@example.com"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">
-                    Create Password *
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Password *
                   </label>
                   <input
                     type="password"
                     required
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    placeholder="Choose password"
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                    placeholder="Minimum 6 characters"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                   />
                 </div>
               </div>
 
-              {/* Role-Specific Fields */}
-              <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-4">
-                <div className="flex items-center gap-2 pb-2 border-b border-white/5 text-xs font-semibold text-slate-300">
+              {/* Role-Specific Details */}
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b border-slate-200 text-xs font-semibold text-slate-800">
                   {role === "student" ? (
                     <>
-                      <GraduationCap className="w-4 h-4 text-blue-400" />
+                      <GraduationCap className="w-4 h-4 text-blue-600" />
                       <span>Academic & Enrollment Details</span>
                     </>
                   ) : (
                     <>
-                      <Briefcase className="w-4 h-4 text-amber-400" />
+                      <Briefcase className="w-4 h-4 text-indigo-600" />
                       <span>Alumni Graduation & Professional Profile</span>
                     </>
                   )}
@@ -315,7 +350,7 @@ export default function Register() {
 
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-xs font-medium text-slate-300 block mb-1">
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
                       Enrollment / Roll Number
                     </label>
                     <input
@@ -323,19 +358,19 @@ export default function Register() {
                       value={formData.enrollmentNumber}
                       onChange={(e) => setFormData({ ...formData, enrollmentNumber: e.target.value })}
                       placeholder="e.g. 21BCE1045"
-                      className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white font-mono text-xs focus:border-amber-400 focus:outline-none"
+                      className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 font-mono text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-medium text-slate-300 block mb-1">
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
                       Department / Branch
                     </label>
                     {selectedCollege?.departments && selectedCollege.departments.length > 0 ? (
                       <select
                         value={formData.department}
                         onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#121622] border border-white/10 text-white text-xs focus:border-amber-400 focus:outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                       >
                         <option value="">-- Select Department --</option>
                         {selectedCollege.departments.map((d, i) => (
@@ -350,26 +385,26 @@ export default function Register() {
                         value={formData.department}
                         onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                         placeholder="e.g. Computer Science"
-                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs focus:border-amber-400 focus:outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                       />
                     )}
                   </div>
 
                   {role === "student" ? (
                     <div>
-                      <label className="text-xs font-medium text-slate-300 block mb-1">
+                      <label className="text-xs font-semibold text-slate-700 block mb-1">
                         Admission Year
                       </label>
                       <input
                         type="number"
                         value={formData.admissionYear}
                         onChange={(e) => setFormData({ ...formData, admissionYear: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs focus:border-amber-400 focus:outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                       />
                     </div>
                   ) : (
                     <div>
-                      <label className="text-xs font-medium text-slate-300 block mb-1">
+                      <label className="text-xs font-semibold text-slate-700 block mb-1">
                         Graduation / Passing Year *
                       </label>
                       <input
@@ -377,7 +412,7 @@ export default function Register() {
                         required
                         value={formData.passingYear}
                         onChange={(e) => setFormData({ ...formData, passingYear: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs focus:border-amber-400 focus:outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                       />
                     </div>
                   )}
@@ -386,33 +421,33 @@ export default function Register() {
                 {role === "alumni" && (
                   <div className="grid sm:grid-cols-3 gap-4 pt-2">
                     <div>
-                      <label className="text-xs font-medium text-slate-300 block mb-1">
-                        Current Company / Startup
+                      <label className="text-xs font-semibold text-slate-700 block mb-1">
+                        Current Company
                       </label>
                       <input
                         type="text"
                         value={formData.currentCompany}
                         onChange={(e) => setFormData({ ...formData, currentCompany: e.target.value })}
-                        placeholder="e.g. Microsoft, Google, Razorpay"
-                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs focus:border-amber-400 focus:outline-none"
+                        placeholder="e.g. Microsoft, Google"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                       />
                     </div>
 
                     <div>
-                      <label className="text-xs font-medium text-slate-300 block mb-1">
+                      <label className="text-xs font-semibold text-slate-700 block mb-1">
                         Designation / Role
                       </label>
                       <input
                         type="text"
                         value={formData.designation}
                         onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                        placeholder="e.g. Software Engineer II"
-                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs focus:border-amber-400 focus:outline-none"
+                        placeholder="e.g. Software Engineer"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                       />
                     </div>
 
                     <div>
-                      <label className="text-xs font-medium text-slate-300 block mb-1">
+                      <label className="text-xs font-semibold text-slate-700 block mb-1">
                         LinkedIn Profile URL
                       </label>
                       <input
@@ -420,7 +455,7 @@ export default function Register() {
                         value={formData.linkedinUrl}
                         onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
                         placeholder="https://linkedin.com/in/..."
-                        className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs focus:border-amber-400 focus:outline-none"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                       />
                     </div>
                   </div>
@@ -430,10 +465,10 @@ export default function Register() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full py-3.5 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 ${
+                className={`w-full py-3.5 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm text-white ${
                   role === "student"
-                    ? "bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/20"
-                    : "bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 hover:brightness-110 shadow-amber-500/20"
+                    ? "bg-blue-600 hover:bg-blue-700 shadow-blue-600/20"
+                    : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/20"
                 }`}
               >
                 {loading ? (

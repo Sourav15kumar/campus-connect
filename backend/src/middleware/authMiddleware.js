@@ -75,3 +75,31 @@ exports.requireCollegeTenant = (req, res, next) => {
 
   next();
 };
+
+// Approval Verification Guard (Ensures student/alumni is verified by admin)
+exports.requireApproved = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+
+  // Admins are exempt
+  if (req.user.role === "college_admin" || req.user.role === "super_admin") {
+    return next();
+  }
+
+  if (req.user.status === "pending") {
+    return res.status(403).json({
+      message: "Your account is pending verification by your college administration.",
+      status: "pending",
+    });
+  }
+
+  if (req.user.status === "rejected") {
+    return res.status(403).json({
+      message: "Your verification request was rejected by your college administration.",
+      status: "rejected",
+    });
+  }
+
+  next();
+};

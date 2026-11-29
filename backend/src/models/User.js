@@ -41,8 +41,16 @@ const userSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: ["pending", "approved", "rejected", "suspended"],
-      default: "approved", // college_admin defaults to approved, student/alumni set conditionally
+      default: "pending", // Default to pending for security; admin accounts or spreadsheet imports set approved explicitly
       index: true,
+    },
+    mustChangePassword: {
+      type: Boolean,
+      default: false,
+    },
+    tempPassword: {
+      type: String,
+      default: "",
     },
 
     // Legacy fields preserved for backward compatibility
@@ -61,6 +69,16 @@ const userSchema = new mongoose.Schema(
     skills: {
       type: [String],
       default: [],
+    },
+    mobileNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    phone: {
+      type: String,
+      trim: true,
+      default: "",
     },
     profileImage: {
       type: String,
@@ -125,10 +143,23 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    githubUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     portfolioUrl: {
       type: String,
       trim: true,
       default: "",
+    },
+    internship: {
+      isDoing: { type: Boolean, default: false },
+      company: { type: String, default: "", trim: true },
+      role: { type: String, default: "", trim: true },
+      duration: { type: String, default: "", trim: true },
+      learningDetails: { type: String, default: "", trim: true },
+      stipend: { type: String, default: "", trim: true },
     },
     mentorshipAvailable: {
       type: Boolean,

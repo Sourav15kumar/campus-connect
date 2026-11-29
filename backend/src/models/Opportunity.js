@@ -38,9 +38,31 @@ const opportunitySchema = new mongoose.Schema(
       type: String,
       required: [true, "Description is required"],
     },
+    applyUrl: {
+      type: String,
+      default: "",
+    },
+    jdDocument: {
+      type: String,
+      default: "",
+    },
+    posterImage: {
+      type: String,
+      default: "",
+    },
     skillsRequired: {
       type: [String],
       default: [],
+    },
+    targetAudience: {
+      type: String,
+      enum: ["all", "students", "alumni_seniors"],
+      default: "all",
+      index: true,
+    },
+    experienceRequired: {
+      type: String,
+      default: "",
     },
     eligibilityCriteria: {
       type: String,
@@ -70,6 +92,14 @@ const opportunitySchema = new mongoose.Schema(
       type: String,
       enum: ["alumni", "college_admin"],
       default: "alumni",
+    },
+    isCampusHiringReferral: {
+      type: Boolean,
+      default: false,
+    },
+    referralNotes: {
+      type: String,
+      default: "",
     },
   },
   { timestamps: true }

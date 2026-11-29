@@ -14,15 +14,14 @@ import {
   MapPin,
   Phone,
   GraduationCap,
-  KeyRound,
+  Upload,
   Image as ImageIcon,
+  Check,
 } from "lucide-react";
 import { collegeAPI } from "../services/api";
-import { useAuth } from "../context/AuthContext";
 
 export default function RegisterCollege() {
   const navigate = useNavigate();
-  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -32,7 +31,6 @@ export default function RegisterCollege() {
     location: "",
     officialEmail: "",
     contactPhone: "",
-    accessPasscode: "", // Secret passcode for students/alumni
     logo: "",
     coverImage: "",
     description: "",
@@ -48,6 +46,11 @@ export default function RegisterCollege() {
     loading: false,
     message: "",
   });
+
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [logoPreview, setLogoPreview] = useState("");
+  const [coverPreview, setCoverPreview] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -97,6 +100,40 @@ export default function RegisterCollege() {
     }
   };
 
+  // Handle Logo Upload
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setLogoPreview(URL.createObjectURL(file));
+    setUploadingLogo(true);
+    try {
+      const res = await collegeAPI.uploadMedia(file);
+      setFormData((prev) => ({ ...prev, logo: res.url }));
+    } catch (err) {
+      setError("Failed to upload college logo: " + (err.message || "Server error"));
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
+  // Handle Cover Photo Upload
+  const handleCoverUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setCoverPreview(URL.createObjectURL(file));
+    setUploadingCover(true);
+    try {
+      const res = await collegeAPI.uploadMedia(file);
+      setFormData((prev) => ({ ...prev, coverImage: res.url }));
+    } catch (err) {
+      setError("Failed to upload campus cover photo: " + (err.message || "Server error"));
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -115,7 +152,7 @@ export default function RegisterCollege() {
     try {
       const res = await collegeAPI.registerCollege(formData);
       localStorage.setItem("token", res.token);
-      // Fast navigate directly to the new College Admin Dashboard
+      // Navigate directly to the College Admin Dashboard
       navigate(`/college/${res.college.code}/admin`);
     } catch (err) {
       setError(err.message || "Failed to register college. Please try again.");
@@ -141,7 +178,7 @@ export default function RegisterCollege() {
                 Campus Connect
               </span>
               <span className="block text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
-                Official College Registration
+                Official Institutional Registration
               </span>
             </div>
           </div>
@@ -164,7 +201,7 @@ export default function RegisterCollege() {
             Register Your College
           </h1>
           <p className="text-slate-600 text-sm mt-2">
-            Establish a verified campus ecosystem, set an access passcode for your students, and create your master administrator account.
+            Establish your institution's verified digital campus and create your master administrator console. Student email spreadsheets can be imported anytime from the Admin Panel.
           </p>
         </div>
 
@@ -182,7 +219,7 @@ export default function RegisterCollege() {
               <School className="w-5 h-5 text-blue-600" />
               <div>
                 <h3 className="text-base font-serif font-bold text-slate-900">1. College Information</h3>
-                <p className="text-xs text-slate-500">Public profile details and student access passcode</p>
+                <p className="text-xs text-slate-500">Official institutional identity and contact</p>
               </div>
             </div>
 
@@ -203,38 +240,23 @@ export default function RegisterCollege() {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Unique College Code / Identifier *
+                  Unique College Code * <span className="text-slate-400 font-normal">(Acronym / ID)</span>
                 </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    maxLength={10}
-                    value={formData.code}
-                    onChange={(e) => {
-                      const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-                      setFormData({ ...formData, code: val });
-                      checkCodeAvailability(val);
-                    }}
-                    placeholder="e.g. GECU or IITD"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 font-mono text-sm uppercase focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                  />
-                  {codeStatus.loading && (
-                    <div className="absolute right-3 top-3 w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                  )}
-                  {codeStatus.checked && !codeStatus.loading && (
-                    <div className="absolute right-3 top-2.5">
-                      {codeStatus.available ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                      ) : (
-                        <AlertCircle className="w-5 h-5 text-red-500" />
-                      )}
-                    </div>
-                  )}
-                </div>
+                <input
+                  type="text"
+                  required
+                  value={formData.code}
+                  onChange={(e) => {
+                    const c = e.target.value.toUpperCase().trim();
+                    setFormData({ ...formData, code: c });
+                    checkCodeAvailability(c);
+                  }}
+                  placeholder="e.g. GECU, IITD, DU"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 font-mono text-sm uppercase focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                />
                 {codeStatus.message && (
                   <p
-                    className={`text-[11px] mt-1 ${
+                    className={`text-[11px] mt-1 font-medium ${
                       codeStatus.available ? "text-emerald-600" : "text-red-500"
                     }`}
                   >
@@ -243,36 +265,22 @@ export default function RegisterCollege() {
                 )}
               </div>
 
-              {/* STUDENT & ALUMNI ACCESS PASSCODE */}
-              <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1 flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Student & Alumni Access Passcode *</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.accessPasscode}
-                  onChange={(e) => setFormData({ ...formData, accessPasscode: e.target.value })}
-                  placeholder="e.g. GECU@2026 or CAMPUS123"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 font-mono text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                />
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Share this passcode with your students & alumni to let them enter your college portal.
-                </p>
-              </div>
-
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Campus Location / City
+                  Institution Type
                 </label>
-                <input
-                  type="text"
-                  value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  placeholder="e.g. Ujjain, Madhya Pradesh"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                />
+                <select
+                  value={formData.type}
+                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                >
+                  <option value="University / Institute">University / Institute</option>
+                  <option value="Engineering College">Engineering & Technology College</option>
+                  <option value="Medical & Dental College">Medical & Healthcare College</option>
+                  <option value="Management & Commerce College">Management & Business School</option>
+                  <option value="Arts, Science & Commerce College">Degree & Autonomous College</option>
+                  <option value="Polytechnic / Diploma Institute">Polytechnic Institute</option>
+                </select>
               </div>
 
               <div>
@@ -291,7 +299,33 @@ export default function RegisterCollege() {
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Official Website
+                  Campus Location / City
+                </label>
+                <input
+                  type="text"
+                  value={formData.location}
+                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  placeholder="e.g. Ujjain, Madhya Pradesh"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Contact Phone Number
+                </label>
+                <input
+                  type="tel"
+                  value={formData.contactPhone}
+                  onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
+                  placeholder="e.g. +91 734 2511413"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Official Website <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="url"
@@ -301,18 +335,84 @@ export default function RegisterCollege() {
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
                 />
               </div>
+            </div>
 
+            {/* REAL IMAGE FILE UPLOADS (NO URL) */}
+            <div className="grid sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+              {/* College Logo File Upload */}
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Campus Cover Photo / Image URL <span className="text-slate-400 font-normal">(Optional)</span>
+                <label className="text-xs font-semibold text-slate-700 block mb-1.5 flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+                  <span>College Logo Image</span>
                 </label>
-                <input
-                  type="url"
-                  value={formData.coverImage}
-                  onChange={(e) => setFormData({ ...formData, coverImage: e.target.value })}
-                  placeholder="e.g. https://images.unsplash.com/photo-1541339907198-e08756dedf3f"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                />
+
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 hover:border-blue-400 transition flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {logoPreview || formData.logo ? (
+                      <img
+                        src={logoPreview || formData.logo}
+                        alt="Logo Preview"
+                        className="w-full h-full object-contain p-1"
+                      />
+                    ) : (
+                      <Building2 className="w-6 h-6 text-slate-300" />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{uploadingLogo ? "Uploading..." : "Choose Logo File"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleLogoUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    <p className="text-[10px] text-slate-400 mt-1 truncate">
+                      {formData.logo ? "Logo uploaded ✅" : "PNG, JPG, or SVG emblem"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Campus Cover Photo File Upload */}
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1.5 flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Campus Cover Banner</span>
+                </label>
+
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 hover:border-blue-400 transition flex items-center gap-3">
+                  <div className="w-20 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {coverPreview || formData.coverImage ? (
+                      <img
+                        src={coverPreview || formData.coverImage}
+                        alt="Cover Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <School className="w-6 h-6 text-slate-300" />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{uploadingCover ? "Uploading..." : "Choose Banner File"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCoverUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    <p className="text-[10px] text-slate-400 mt-1 truncate">
+                      {formData.coverImage ? "Banner uploaded ✅" : "Landscape photo of campus building"}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -322,8 +422,8 @@ export default function RegisterCollege() {
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
               <ShieldCheck className="w-5 h-5 text-blue-600" />
               <div>
-                <h3 className="text-base font-serif font-bold text-slate-900">2. College Administrator Account</h3>
-                <p className="text-xs text-slate-500">Your master admin login credentials</p>
+                <h3 className="text-base font-serif font-bold text-slate-900">2. College Administrator Console</h3>
+                <p className="text-xs text-slate-500">Your master admin credentials to manage students and verify alumni</p>
               </div>
             </div>
 
@@ -393,7 +493,7 @@ export default function RegisterCollege() {
             {loading ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Creating College Workspace in Database...</span>
+                <span>Setting Up College Workspace in Database...</span>
               </>
             ) : (
               <>

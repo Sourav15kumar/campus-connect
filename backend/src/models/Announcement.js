@@ -30,6 +30,23 @@ const announcementSchema = new mongoose.Schema(
       enum: ["all", "students", "alumni"],
       default: "all",
     },
+    documentUrl: {
+      type: String,
+      default: "",
+    },
+    department: {
+      type: String,
+      default: "All Departments",
+    },
+    noticeType: {
+      type: String,
+      enum: ["datesheet", "exam", "notice", "circular", "timetable"],
+      default: "notice",
+    },
+    expiresAt: {
+      type: Date,
+      default: () => new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days auto-expiry
+    },
     collegeId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "College",
@@ -44,5 +61,8 @@ const announcementSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Auto-delete notice after 14 days
+announcementSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model("Announcement", announcementSchema);

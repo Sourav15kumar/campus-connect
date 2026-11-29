@@ -7,6 +7,9 @@ const connectDB = require("./src/config/db");
 const authRoutes = require("./src/routes/authRoutes");
 const profileRoutes = require("./src/routes/profileRoutes");
 const collegeRoutes = require("./src/routes/collegeRoutes");
+const postRoutes = require("./src/routes/postRoutes");
+const connectionRoutes = require("./src/routes/connectionRoutes");
+const messageRoutes = require("./src/routes/messageRoutes");
 
 const app = express();
 
@@ -24,6 +27,9 @@ connectDB();
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/colleges", collegeRoutes);
+app.use("/api/posts", postRoutes);
+app.use("/api/connections", connectionRoutes);
+app.use("/api/messages", messageRoutes);
 
 app.get("/", (req, res) => {
   res.json({

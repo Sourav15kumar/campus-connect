@@ -100,6 +100,28 @@ const collegeSchema = new mongoose.Schema(
       type: [Number],
       default: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028],
     },
+    studentRoster: [
+      {
+        email: { type: String, lowercase: true, trim: true },
+        name: { type: String, trim: true, default: "" },
+        enrollmentNumber: { type: String, trim: true, default: "" },
+        department: { type: String, trim: true, default: "" },
+        tempPassword: { type: String, default: "" },
+        addedAt: { type: Date, default: Date.now },
+      },
+    ],
+    alumniRoster: [
+      {
+        email: { type: String, lowercase: true, trim: true },
+        name: { type: String, trim: true, default: "" },
+        passingYear: { type: Number },
+        department: { type: String, trim: true, default: "" },
+        currentCompany: { type: String, trim: true, default: "" },
+        designation: { type: String, trim: true, default: "" },
+        tempPassword: { type: String, default: "" },
+        addedAt: { type: Date, default: Date.now },
+      },
+    ],
     settings: {
       primaryColor: { type: String, default: "#3d6fff" },
       accentColor: { type: String, default: "#c9a84c" },
@@ -110,6 +132,12 @@ const collegeSchema = new mongoose.Schema(
       allowAlumniSelfRegistration: { type: Boolean, default: true },
       requireAdminApprovalForAlumni: { type: Boolean, default: true },
       requireAdminApprovalForStudents: { type: Boolean, default: true },
+    },
+    emailSettings: {
+      smtpUser: { type: String, default: "", trim: true },
+      smtpPass: { type: String, default: "", trim: true },
+      senderName: { type: String, default: "", trim: true },
+      isConfigured: { type: Boolean, default: false },
     },
   },
   { timestamps: true }

@@ -21,7 +21,7 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  // Allow common images and PDF documents for resumes
+  // Allow images, PDFs, Excel sheets (.xlsx, .xls), and CSV files
   const allowedMimes = [
     "image/jpeg",
     "image/png",
@@ -29,11 +29,33 @@ const fileFilter = (req, file, cb) => {
     "image/gif",
     "image/svg+xml",
     "application/pdf",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.ms-excel",
+    "text/csv",
+    "application/csv",
+    "text/plain",
+    "application/octet-stream", // sometimes sent for spreadsheets
   ];
-  if (allowedMimes.includes(file.mimetype)) {
+
+  const ext = path.extname(file.originalname).toLowerCase();
+  const allowedExts = [
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp",
+    ".gif",
+    ".svg",
+    ".pdf",
+    ".xlsx",
+    ".xls",
+    ".csv",
+    ".txt",
+  ];
+
+  if (allowedMimes.includes(file.mimetype) || allowedExts.includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error("Unsupported file type. Please upload an image or PDF."));
+    cb(new Error("Unsupported file type. Allowed: Images, PDF, Excel (.xlsx, .xls), and CSV."));
   }
 };
 
