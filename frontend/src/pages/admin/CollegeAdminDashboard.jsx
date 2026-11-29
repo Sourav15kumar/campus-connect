@@ -464,7 +464,8 @@ export default function CollegeAdminDashboard() {
     }
     setSimplePostSubmitting(true);
     try {
-      const firstLine = simplePostText.trim().split("\n")[0].substring(0, 100);
+      const currentCollegeName = stats?.college?.name || profileForm?.name || collegeCode?.toUpperCase() || "Campus";
+      const firstLine = simplePostText.trim().split("\n")[0]?.substring(0, 100) || "";
 
       // If posting an Event
       if (simplePostTarget === "events" || simplePostCategory === "Event") {
@@ -473,7 +474,7 @@ export default function CollegeAdminDashboard() {
           description: simplePostText.trim() || "Campus event details.",
           coverImage: simplePostImage,
           category: "Tech Fest",
-          venue: `${collegeProfile?.name || "Campus"} Grounds`,
+          venue: `${currentCollegeName} Grounds`,
           date: new Date(Date.now() + 7 * 86400000),
           time: "10:00 AM",
         });
@@ -483,7 +484,7 @@ export default function CollegeAdminDashboard() {
       else if (simplePostTarget === "opportunities" || simplePostCategory === "Opportunity") {
         await collegeAPI.createOpportunity(collegeCode, {
           title: firstLine || "Recruitment & Placement Opportunity",
-          company: `${collegeProfile?.name || "Campus"} Placement Cell`,
+          company: `${currentCollegeName} Placement Cell`,
           description: simplePostText.trim() || "Campus recruitment / internship drive.",
           posterImage: simplePostImage,
           type: "internship",
@@ -506,7 +507,7 @@ export default function CollegeAdminDashboard() {
 
       // Always publish to central Campus Feed
       const newPost = await postsAPI.createPost({
-        content: simplePostText.trim(),
+        content: simplePostText.trim() || (simplePostImage ? "Campus Visual Update" : ""),
         image: simplePostImage,
         category: simplePostCategory || "Announcement",
         collegeCode,
@@ -1232,9 +1233,9 @@ export default function CollegeAdminDashboard() {
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />
               </div>
 
-              <div className="p-6 relative flex flex-wrap items-end justify-between gap-4 -mt-14 sm:-mt-16">
-                <div className="flex items-end gap-4">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-4 border-white shadow-md flex items-center justify-center overflow-hidden flex-shrink-0">
+              <div className="p-4 sm:p-6 relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 sm:-mt-16">
+                <div className="flex items-end gap-3 sm:gap-4">
+                  <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-white border-4 border-white shadow-md flex items-center justify-center overflow-hidden flex-shrink-0">
                     {stats?.college?.logo || profileForm?.logo ? (
                       <img
                         src={getMediaUrl(stats?.college?.logo || profileForm?.logo)}
@@ -1248,25 +1249,25 @@ export default function CollegeAdminDashboard() {
                     )}
                   </div>
 
-                  <div className="mb-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl sm:text-2xl font-serif font-bold text-slate-900">
+                  <div className="mb-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <h2 className="text-lg sm:text-2xl font-serif font-bold text-slate-900 leading-tight">
                         {stats?.college?.name || "College Portal"}
                       </h2>
-                      <span className="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-mono font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-mono font-bold text-[9px] sm:text-[10px]">
                         CODE: {collegeCode?.toUpperCase()}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{profileForm?.location || stats?.college?.location || "Verified Academic Campus"}</span>
+                    <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                      <span className="truncate">{profileForm?.location || stats?.college?.location || "Verified Academic Campus"}</span>
                     </p>
                   </div>
                 </div>
 
                 <button
                   onClick={() => setActiveTab("profile")}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm shadow-blue-600/20"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm shadow-blue-600/20 w-fit"
                 >
                   <Building2 className="w-3.5 h-3.5" />
                   <span>Update Logo & Campus Photo</span>
@@ -4271,18 +4272,18 @@ alumni2@yahoo.com, Sneha Patel, 2021, Mechanical, Tata Motors, Lead Engineer`}
           MODAL: QUICK SIMPLE POST (IMAGE + TEXT, NO RIGID FIELDS)
           ───────────────────────────────────────────── */}
       {showSimplePostModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-800 relative max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold border border-blue-200 shadow-xs">
-                  <Send className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-2xl text-slate-800 relative max-h-[94vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100 mb-4 sm:mb-5">
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold border border-blue-200 shadow-xs flex-shrink-0">
+                  <Send className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div>
-                  <h3 className="font-serif font-bold text-lg text-slate-900">
+                <div className="min-w-0">
+                  <h3 className="font-serif font-bold text-base sm:text-lg text-slate-900 leading-tight">
                     Create Campus Post (Image + Text)
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
                     Upload flyer / photo and write message — published directly to campus members!
                   </p>
                 </div>
@@ -4290,7 +4291,7 @@ alumni2@yahoo.com, Sneha Patel, 2021, Mechanical, Tata Motors, Lead Engineer`}
               <button
                 type="button"
                 onClick={() => setShowSimplePostModal(false)}
-                className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 sm:p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 cursor-pointer flex-shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4302,7 +4303,7 @@ alumni2@yahoo.com, Sneha Patel, 2021, Mechanical, Tata Motors, Lead Engineer`}
                 <label className="font-semibold text-slate-700 block mb-1.5">
                   Publishing Destination
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
                   {[
                     { id: "overview", label: "Announcement", icon: Building2 },
                     { id: "events", label: "Campus Event", icon: Calendar },
@@ -4319,14 +4320,14 @@ alumni2@yahoo.com, Sneha Patel, 2021, Mechanical, Tata Motors, Lead Engineer`}
                         else if (opt.id === "notices") setSimplePostCategory("Notice");
                         else setSimplePostCategory("Announcement");
                       }}
-                      className={`px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                      className={`px-2 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
                         simplePostTarget === opt.id
                           ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                       }`}
                     >
-                      <opt.icon className="w-3.5 h-3.5" />
-                      <span>{opt.label}</span>
+                      <opt.icon className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span className="truncate">{opt.label}</span>
                     </button>
                   ))}
                 </div>
@@ -4338,16 +4339,16 @@ alumni2@yahoo.com, Sneha Patel, 2021, Mechanical, Tata Motors, Lead Engineer`}
                   Upload Photo / Poster / Flyer
                 </label>
                 {simplePostImage ? (
-                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 max-h-[350px] bg-slate-900/5 p-3 flex items-center justify-center">
+                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 max-h-[250px] sm:max-h-[350px] bg-slate-900/5 p-2 sm:p-3 flex items-center justify-center">
                     <img
                       src={getMediaUrl(simplePostImage)}
                       alt="Attached visual"
-                      className="w-full h-auto max-h-[330px] object-contain rounded-xl mx-auto block shadow-xs"
+                      className="w-full h-auto max-h-[230px] sm:max-h-[330px] object-contain rounded-xl mx-auto block shadow-xs"
                     />
                     <button
                       type="button"
                       onClick={() => setSimplePostImage("")}
-                      className="absolute top-3 right-3 p-1.5 bg-black/75 hover:bg-black rounded-full text-white shadow-md transition cursor-pointer"
+                      className="absolute top-2.5 right-2.5 p-1.5 bg-black/75 hover:bg-black rounded-full text-white shadow-md transition cursor-pointer"
                       title="Remove Image"
                     >
                       <X className="w-4 h-4" />
