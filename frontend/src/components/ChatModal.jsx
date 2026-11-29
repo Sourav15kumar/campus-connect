@@ -178,14 +178,14 @@ export default function ChatModal({ otherUserId, onClose, onOpenProfile }) {
           {isConnected || remaining === null ? (
             <div className="flex items-center gap-1.5 text-emerald-600 font-semibold text-[11px]">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Full Chat Unlocked • Active Conversation</span>
+              <span>Full Chat Unlocked • Unlimited Messages Active</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 text-blue-700 font-semibold text-[11px]">
               <Clock className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                Pre-Reply Limit:{" "}
-                <strong className="text-blue-900">{remaining} / 4</strong> messages remaining until they reply
+                Initial Limit:{" "}
+                <strong className="text-blue-900">{remaining} of 4 messages left</strong> (Unlimited once they reply!)
               </span>
             </div>
           )}
@@ -297,10 +297,23 @@ export default function ChatModal({ otherUserId, onClose, onOpenProfile }) {
               </div>
             ) : null}
 
+            {!canSend && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex items-center gap-2 mb-2">
+                <Clock className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                <span>
+                  You have sent 4 introductory messages. Waiting for <strong>{otherUser?.name || "the member"}</strong> to reply. Once they reply, unlimited chatting will unlock automatically!
+                </span>
+              </div>
+            )}
+
             <form onSubmit={handleSend} className="flex items-center gap-2 sm:gap-3">
               {/* Attachment File Input Button */}
               <label
-                className="cursor-pointer p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-blue-600 border border-slate-200 transition flex items-center justify-center flex-shrink-0"
+                className={`p-2.5 rounded-xl border border-slate-200 transition flex items-center justify-center flex-shrink-0 ${
+                  !canSend
+                    ? "opacity-50 cursor-not-allowed bg-slate-100 text-slate-400"
+                    : "cursor-pointer bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-blue-600"
+                }`}
                 title="Attach Document / Resume (PDF, DOC, Images)"
               >
                 {uploadingAttachment ? (
@@ -311,6 +324,7 @@ export default function ChatModal({ otherUserId, onClose, onOpenProfile }) {
                 <input
                   type="file"
                   accept=".pdf,.doc,.docx,image/*"
+                  disabled={!canSend}
                   onChange={handleAttachmentUpload}
                   onClick={(e) => {
                     e.target.value = null;
@@ -322,19 +336,22 @@ export default function ChatModal({ otherUserId, onClose, onOpenProfile }) {
               <input
                 type="text"
                 value={content}
+                disabled={!canSend}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder={
                   isConnected || remaining === null
                     ? "Type your message or attach a resume..."
-                    : `Type message (${remaining}/4 remaining)...`
+                    : canSend
+                    ? `Type message (${remaining} of 4 left before reply)...`
+                    : "Waiting for reply to unlock unlimited chat..."
                 }
-                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white disabled:bg-slate-100 disabled:cursor-not-allowed"
               />
 
               <button
                 type="submit"
                 disabled={sending || (!content.trim() && !attachment) || !canSend}
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-xs flex-shrink-0"
+                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-xs flex-shrink-0 cursor-pointer"
               >
                 {sending ? (
                   <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />

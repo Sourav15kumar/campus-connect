@@ -47,19 +47,38 @@ exports.createPost = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    let authorName = user.name;
+    let authorRole = user.role;
+    let authorDepartment = user.department || user.branch || "";
+    let authorImage = user.profileImage || "";
+
+    if (user.role === "college_admin") {
+      let college = null;
+      if (user.collegeId) {
+        college = await College.findById(user.collegeId);
+      }
+      if (!college && (user.collegeCode || req.body.collegeCode)) {
+        college = await College.findOne({ code: (user.collegeCode || req.body.collegeCode).toUpperCase() });
+      }
+      authorName = college ? college.name : (req.body.authorName || "College Administration");
+      authorRole = "college_admin";
+      authorDepartment = "Official Circular";
+      authorImage = college?.logo || "/colleges/dtc-logo.png";
+    }
+
     const post = await Post.create({
       content: (content || "").trim(),
       image: image || "",
       authorId: user._id,
-      authorName: user.name || (user.role === "college_admin" ? "College Administration" : "Campus Member"),
-      authorRole: user.role,
-      authorDepartment: user.department || user.branch || "",
+      authorName,
+      authorRole,
+      authorDepartment,
       authorPassingYear: user.passingYear,
       authorCompany: user.currentCompany || "",
-      authorImage: user.profileImage || "",
+      authorImage,
       collegeId: user.collegeId,
       collegeCode: user.collegeCode || req.body.collegeCode,
-      category: category || "general",
+      category: category || "Announcement",
       likes: [],
       comments: [],
     });
@@ -145,11 +164,11 @@ exports.deletePost = async (req, res) => {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    if (
-      post.authorId.toString() !== req.user._id.toString() &&
-      req.user.role !== "college_admin" &&
-      req.user.role !== "super_admin"
-    ) {
+    const isAuthor = post.authorId.toString() === req.user._id.toString();
+    const isSameName = req.user.name && post.authorName === req.user.name;
+    const isAdmin = req.user.role === "college_admin" || req.user.role === "super_admin";
+
+    if (!isAuthor && !isSameName && !isAdmin) {
       return res.status(403).json({ message: "Not authorized to delete this post" });
     }
 

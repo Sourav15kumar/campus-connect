@@ -567,7 +567,11 @@ export default function StudentDashboard() {
   // Student's own posts list
   const myPosts = networkPosts.filter((p) => {
     const authorId = p.authorId?._id || p.authorId;
-    return String(authorId) === myUserId;
+    return (
+      String(authorId) === myUserId ||
+      (user?.name && p.authorName === user?.name) ||
+      (user?.role === "college_admin" && p.authorRole === "college_admin")
+    );
   });
 
   // Filter network members (Alumni & Colleagues)
@@ -1558,7 +1562,11 @@ export default function StudentDashboard() {
                       const isLiked = (post.likes || []).some(
                         (uid) => String(uid?._id || uid) === myUserId
                       );
-                      const isMyPost = String(post.authorId?._id || post.authorId) === myUserId;
+                      const isMyPost =
+                        String(post.authorId?._id || post.authorId) === myUserId ||
+                        (user?.name && post.authorName === user?.name) ||
+                        user?.role === "college_admin" ||
+                        user?.role === "super_admin";
 
                       return (
                         <div
@@ -1573,7 +1581,17 @@ export default function StudentDashboard() {
                                   onClick={() => post.authorId && setSelectedMemberId(post.authorId._id || post.authorId)}
                                   className="w-10 h-10 rounded-full bg-blue-50 border border-blue-200 text-blue-600 font-bold flex items-center justify-center overflow-hidden cursor-pointer text-xs flex-shrink-0 shadow-2xs"
                                 >
-                                  {post.authorImage ? (
+                                  {post.authorRole === "college_admin" ? (
+                                    <img
+                                      src="/colleges/dtc-logo.png"
+                                      alt="College Logo"
+                                      className="w-full h-full object-contain p-1 bg-white"
+                                      onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src = "/colleges/dtc-logo.png";
+                                      }}
+                                    />
+                                  ) : post.authorImage ? (
                                     <img
                                       src={getMediaUrl(post.authorImage)}
                                       alt={post.authorName}
@@ -1592,18 +1610,25 @@ export default function StudentDashboard() {
                                     >
                                       {post.authorName}
                                     </span>
-                                    <span
-                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap ${
-                                        post.authorRole === "alumni"
-                                          ? "bg-blue-50 text-blue-700 border border-blue-200"
-                                          : "bg-indigo-50 text-indigo-700 border border-indigo-200"
-                                      }`}
-                                    >
-                                      {post.authorRole === "alumni" ? "Alumni" : "Student"}
-                                    </span>
+                                    {post.authorRole === "college_admin" ? (
+                                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1 shadow-2xs">
+                                        <Building2 className="w-3 h-3 text-amber-600" />
+                                        <span>Official College</span>
+                                      </span>
+                                    ) : post.authorRole === "alumni" ? (
+                                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap bg-blue-50 text-blue-700 border border-blue-200">
+                                        Alumni
+                                      </span>
+                                    ) : (
+                                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                        Student
+                                      </span>
+                                    )}
                                   </div>
                                   <p className="text-[11px] text-slate-500">
-                                    {post.authorRole === "alumni"
+                                    {post.authorRole === "college_admin"
+                                      ? "Official Campus Administration"
+                                      : post.authorRole === "alumni"
                                       ? `${post.authorCompany ? `@ ${post.authorCompany}` : "Graduate Alumni"}`
                                       : `${post.authorDepartment || "Department Colleague"}`}{" "}
                                     •{" "}
@@ -2524,7 +2549,7 @@ export default function StudentDashboard() {
                         )}
                       </div>
 
-                      <div className="bg-slate-50 p-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <div className="bg-slate-50 p-3 sm:p-4 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
                         <button
                           onClick={() => setSelectedMemberId(m._id)}
                           className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs transition shadow-2xs cursor-pointer"
@@ -2532,46 +2557,55 @@ export default function StudentDashboard() {
                           Profile
                         </button>
 
-                        {isConnected ? (
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {/* Direct Message (4 intro messages before reply, unlimited after reply) */}
                           <button
                             onClick={() => setChatRecipientId(m._id)}
-                            className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-xs flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
+                            title="Direct Message (Up to 4 messages before reply, unlimited after reply)"
                           >
-                            <MessageSquare className="w-3.5 h-3.5" />
+                            <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
                             <span>Message</span>
                           </button>
-                        ) : isIncomingPending ? (
-                          <div className="flex items-center gap-1.5">
+
+                          {isConnected ? (
+                            <span className="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Connected</span>
+                            </span>
+                          ) : isIncomingPending ? (
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => handleRespondConnection(m.connectionId, "accepted")}
+                                className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1 cursor-pointer"
+                                title="Accept Connection"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Accept</span>
+                              </button>
+                              <button
+                                onClick={() => handleRespondConnection(m.connectionId, "rejected")}
+                                className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
+                                title="Ignore Request"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : isPending ? (
+                            <span className="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5" />
+                              <span>Pending</span>
+                            </span>
+                          ) : (
                             <button
-                              onClick={() => handleRespondConnection(m.connectionId, "accepted")}
-                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1 cursor-pointer"
-                              title="Accept Connection"
+                              onClick={() => handleSendConnection(m._id)}
+                              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1 transition shadow-xs cursor-pointer"
                             >
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Accept</span>
+                              <UserPlus className="w-3.5 h-3.5" />
+                              <span>Connect</span>
                             </button>
-                            <button
-                              onClick={() => handleRespondConnection(m.connectionId, "rejected")}
-                              className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
-                              title="Ignore Request"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        ) : isPending ? (
-                          <span className="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>Request Sent</span>
-                          </span>
-                        ) : (
-                          <button
-                            onClick={() => handleSendConnection(m._id)}
-                            className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
-                          >
-                            <UserPlus className="w-3.5 h-3.5" />
-                            <span>Connect</span>
-                          </button>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
