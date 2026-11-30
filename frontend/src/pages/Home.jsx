@@ -226,23 +226,6 @@ export default function Home() {
   // Showcase partner campuses matching Image 6
   const featuredColleges = [
     {
-      id: "dtc",
-      name: "Delhi Technical Campus",
-      location: "Greater Noida",
-      code: "DTC",
-      logoColor: "from-blue-600 to-indigo-700",
-      accent: "#2563eb",
-      isLivePortal: true,
-      logoImg: "/colleges/dtc-logo.png",
-      customIcon: (
-        <img
-          src="/colleges/dtc-logo.png"
-          alt="Delhi Technical Campus"
-          className="w-11 h-11 rounded-xl object-contain bg-white p-1 border border-slate-200 shadow-xs"
-        />
-      ),
-    },
-    {
       id: "iitd",
       name: "IIT Delhi",
       location: "New Delhi",
@@ -365,13 +348,18 @@ export default function Home() {
           {/* Brand Logo & Name */}
           <div
             onClick={() => navigate("/")}
-            className="flex items-center gap-2.5 cursor-pointer group select-none py-1"
+            className="flex items-center gap-3 cursor-pointer group select-none"
           >
-            <img
-              src="/campus-connect-logo.png"
-              alt="Campus Connect"
-              className="h-9 sm:h-11 w-auto max-w-[210px] sm:max-w-[260px] object-contain transition-transform group-hover:scale-105"
-            />
+            {/* White Academic Graduation Cap */}
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 border border-white/20 text-white shadow-lg transition-transform duration-200 group-hover:scale-105">
+              <GraduationCap className="w-5 h-5 text-white" />
+            </div>
+
+            <div>
+              <span className="text-xl sm:text-2xl font-black tracking-tight text-white group-hover:text-blue-400 transition-colors">
+                Campus Connect
+              </span>
+            </div>
           </div>
 
           {/* Desktop Navigation Links */}
@@ -464,13 +452,6 @@ export default function Home() {
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-slate-800 bg-[#060b14] px-6 py-5 space-y-4 shadow-2xl animate-in fade-in">
-            <div className="pb-3 border-b border-slate-800/80">
-              <img
-                src="/campus-connect-logo.png"
-                alt="Campus Connect"
-                className="h-8 w-auto object-contain"
-              />
-            </div>
             <nav className="flex flex-col space-y-3 text-sm font-medium text-slate-300 pb-4 border-b border-slate-800">
               <a href="#home" onClick={() => setMobileMenuOpen(false)} className="hover:text-blue-400">
                 Home
@@ -533,12 +514,12 @@ export default function Home() {
           <img
             src="/banner-campus.jpg"
             alt="Campus Connect Modern Institution Campus"
-            className="w-full h-full object-cover object-[68%_center] md:object-right lg:object-center select-none opacity-50 md:opacity-100"
+            className="w-full h-full object-cover object-right lg:object-center select-none"
           />
-          {/* Responsive gradient overlays: keeps text readable while building stays visible */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#060b14]/75 via-[#060b14]/50 to-[#060b14] md:bg-gradient-to-r md:from-[#060b14] md:via-[#060b14]/85 md:to-transparent md:w-3/4 lg:w-3/5" />
-          <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#060b14] via-transparent to-[#060b14]/60" />
-          <div className="hidden md:block absolute inset-0 bg-[#060b14]/25" />
+          {/* Subtle multi-layer gradient overlays: keeps left side readable while building shines on right */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#060b14] via-[#060b14]/85 to-transparent md:w-3/4 lg:w-3/5" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#060b14] via-transparent to-[#060b14]/60" />
+          <div className="absolute inset-0 bg-[#060b14]/25" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
@@ -560,21 +541,6 @@ export default function Home() {
                 <span className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-indigo-300 inline-block leading-normal drop-shadow-sm">
                   Together. Stronger.
                 </span>
-              </div>
-            </div>
-
-            {/* Mobile-Exclusive HD Campus Banner Showcase Card */}
-            <div className="block md:hidden w-full my-3 rounded-2xl overflow-hidden border border-blue-500/30 shadow-2xl relative group">
-              <img
-                src="/banner-campus.jpg"
-                alt="Campus Connect Modern Institution Campus"
-                className="w-full h-44 sm:h-52 object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#060b14]/90 via-transparent to-transparent flex items-end p-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[11px] font-bold text-white tracking-wide">Campus Connect Partner Campus</span>
-                </div>
               </div>
             </div>
 
@@ -651,98 +617,98 @@ export default function Home() {
 
           </div>
 
-          {/* 4 Floating Glass Cards in a Row at the Bottom of Hero (Responsive 2x2 on Mobile, 4x1 on Desktop) */}
-          <div className="mt-4 sm:mt-5 pt-1 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          {/* 4 Floating Glass Cards in a Row at the Bottom of Hero (Exact replica of Image 5) */}
+          <div className="mt-4 sm:mt-5 pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             
             {/* Card 1: For Colleges */}
             <div
               onClick={() => navigate("/college/register")}
-              className="p-3 sm:p-5 rounded-2xl bg-[#0d1627]/90 hover:bg-[#132038] border border-blue-500/20 hover:border-blue-400/50 shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between text-left group gap-2"
+              className="p-5 rounded-2xl bg-[#0d1627]/90 hover:bg-[#132038] border border-blue-500/20 hover:border-blue-400/50 shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex items-center justify-between text-left group"
             >
-              <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 pr-1">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-blue-900/60 text-blue-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Building2 className="w-4 h-4 sm:w-5 sm:h-5" />
+              <div className="flex items-center gap-3.5 min-w-0 pr-2">
+                <div className="w-11 h-11 rounded-xl bg-blue-900/60 text-blue-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <Building2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-bold text-white text-xs sm:text-sm group-hover:text-blue-300 transition-colors leading-tight">
+                  <h4 className="font-bold text-white text-sm group-hover:text-blue-300 transition-colors">
                     For Colleges
                   </h4>
-                  <p className="text-[10px] sm:text-[11px] text-slate-400 line-clamp-1 sm:line-clamp-2 mt-0.5">
-                    Build campus portal & placements.
+                  <p className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
+                    Build your campus portal, manage community & placements.
                   </p>
                 </div>
               </div>
-              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-blue-600/80 text-white flex items-center justify-center flex-shrink-0 group-hover:translate-x-1 group-hover:bg-blue-500 transition-all shadow-xs self-end sm:self-center">
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <div className="w-8 h-8 rounded-full bg-blue-600/80 text-white flex items-center justify-center flex-shrink-0 group-hover:translate-x-1 group-hover:bg-blue-500 transition-all shadow-xs">
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
 
-            {/* Card 2: For Alumni */}
+            {/* Card 2: For Alumni (User: "for employee ki jagah ho for alumini") */}
             <div
               onClick={() => navigate("/login?role=alumni")}
-              className="p-3 sm:p-5 rounded-2xl bg-[#0d1627]/90 hover:bg-[#132038] border border-blue-500/20 hover:border-blue-400/50 shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between text-left group gap-2"
+              className="p-5 rounded-2xl bg-[#0d1627]/90 hover:bg-[#132038] border border-blue-500/20 hover:border-blue-400/50 shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex items-center justify-between text-left group"
             >
-              <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 pr-1">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-indigo-900/60 text-indigo-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Briefcase className="w-4 h-4 sm:w-5 sm:h-5" />
+              <div className="flex items-center gap-3.5 min-w-0 pr-2">
+                <div className="w-11 h-11 rounded-xl bg-indigo-900/60 text-indigo-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <Briefcase className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-bold text-white text-xs sm:text-sm group-hover:text-indigo-300 transition-colors leading-tight">
+                  <h4 className="font-bold text-white text-sm group-hover:text-indigo-300 transition-colors">
                     For Alumni
                   </h4>
-                  <p className="text-[10px] sm:text-[11px] text-slate-400 line-clamp-1 sm:line-clamp-2 mt-0.5">
-                    Connect alma mater & mentorship.
+                  <p className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
+                    Connect with alma mater, mentor students & share opportunities.
                   </p>
                 </div>
               </div>
-              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-indigo-600/80 text-white flex items-center justify-center flex-shrink-0 group-hover:translate-x-1 group-hover:bg-indigo-500 transition-all shadow-xs self-end sm:self-center">
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <div className="w-8 h-8 rounded-full bg-indigo-600/80 text-white flex items-center justify-center flex-shrink-0 group-hover:translate-x-1 group-hover:bg-indigo-500 transition-all shadow-xs">
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
 
             {/* Card 3: For Students */}
             <div
               onClick={() => navigate("/login?role=student")}
-              className="p-3 sm:p-5 rounded-2xl bg-[#0d1627]/90 hover:bg-[#132038] border border-blue-500/20 hover:border-blue-400/50 shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between text-left group gap-2"
+              className="p-5 rounded-2xl bg-[#0d1627]/90 hover:bg-[#132038] border border-blue-500/20 hover:border-blue-400/50 shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex items-center justify-between text-left group"
             >
-              <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 pr-1">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-violet-900/60 text-violet-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Users className="w-4 h-4 sm:w-5 sm:h-5" />
+              <div className="flex items-center gap-3.5 min-w-0 pr-2">
+                <div className="w-11 h-11 rounded-xl bg-violet-900/60 text-violet-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <Users className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-bold text-white text-xs sm:text-sm group-hover:text-violet-300 transition-colors leading-tight">
+                  <h4 className="font-bold text-white text-sm group-hover:text-violet-300 transition-colors">
                     For Students
                   </h4>
-                  <p className="text-[10px] sm:text-[11px] text-slate-400 line-clamp-1 sm:line-clamp-2 mt-0.5">
-                    Explore jobs, events & alumni.
+                  <p className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
+                    Explore opportunities, alumni mentorship, events and more.
                   </p>
                 </div>
               </div>
-              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-violet-600/80 text-white flex items-center justify-center flex-shrink-0 group-hover:translate-x-1 group-hover:bg-violet-500 transition-all shadow-xs self-end sm:self-center">
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <div className="w-8 h-8 rounded-full bg-violet-600/80 text-white flex items-center justify-center flex-shrink-0 group-hover:translate-x-1 group-hover:bg-violet-500 transition-all shadow-xs">
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
 
             {/* Card 4: Campus Community */}
             <div
               onClick={() => navigate("/login")}
-              className="p-3 sm:p-5 rounded-2xl bg-[#0d1627]/90 hover:bg-[#132038] border border-blue-500/20 hover:border-blue-400/50 shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between text-left group gap-2"
+              className="p-5 rounded-2xl bg-[#0d1627]/90 hover:bg-[#132038] border border-blue-500/20 hover:border-blue-400/50 shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer flex items-center justify-between text-left group"
             >
-              <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 pr-1">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-900/60 text-emerald-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                  <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
+              <div className="flex items-center gap-3.5 min-w-0 pr-2">
+                <div className="w-11 h-11 rounded-xl bg-emerald-900/60 text-emerald-400 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <Share2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-bold text-white text-xs sm:text-sm group-hover:text-emerald-300 transition-colors leading-tight">
+                  <h4 className="font-bold text-white text-sm group-hover:text-emerald-300 transition-colors">
                     Campus Community
                   </h4>
-                  <p className="text-[10px] sm:text-[11px] text-slate-400 line-clamp-1 sm:line-clamp-2 mt-0.5">
-                    Network across verified campuses.
+                  <p className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
+                    Network, learn and grow together across verified campuses.
                   </p>
                 </div>
               </div>
-              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-emerald-600/80 text-white flex items-center justify-center flex-shrink-0 group-hover:translate-x-1 group-hover:bg-emerald-500 transition-all shadow-xs self-end sm:self-center">
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <div className="w-8 h-8 rounded-full bg-emerald-600/80 text-white flex items-center justify-center flex-shrink-0 group-hover:translate-x-1 group-hover:bg-emerald-500 transition-all shadow-xs">
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
 
@@ -782,8 +748,8 @@ export default function Home() {
           {/* College Slider Container with Left & Right Arrow Buttons & Gradient Fade Overlays */}
           <div className="relative group/slider">
             
-            {/* Left Fade Overlay + Button (<) (Visible on sm+ screens to preserve full swipe touch on mobile) */}
-            <div className="hidden sm:flex pointer-events-none absolute left-0 top-0 bottom-0 w-24 sm:w-28 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent z-20 items-center pl-1 sm:pl-2">
+            {/* Left Fade Overlay + Button (<) */}
+            <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-20 sm:w-28 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent z-20 flex items-center pl-1 sm:pl-2">
               <button
                 onClick={slideLeft}
                 className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center flex-shrink-0 shadow-xl shadow-blue-600/40 border border-blue-400/30 transition-all hover:scale-110 active:scale-95 cursor-pointer"
@@ -793,23 +759,23 @@ export default function Home() {
               </button>
             </div>
 
-            {/* Horizontal Scroll Track - Infinite Duplicated List with Touch Support */}
+            {/* Horizontal Scroll Track - Infinite Duplicated List */}
             <div
               ref={collegeSliderRef}
-              className="flex gap-3.5 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth py-4 px-4 sm:px-16 touch-pan-x"
+              className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth py-4 px-12 sm:px-16"
             >
               {[...featuredColleges, ...featuredColleges].map((col, idx) => (
                 <div
                   key={`${col.id}-${idx}`}
                   onClick={() => navigate(`/college/${col.code}`)}
-                  className="w-72 sm:w-80 min-w-[260px] sm:min-w-[310px] p-3.5 sm:p-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 shadow-md hover:shadow-2xl border border-slate-200 transition-all duration-300 hover:-translate-y-1 cursor-pointer flex items-center gap-3.5 flex-shrink-0 group/card select-none"
+                  className="w-72 sm:w-80 min-w-[280px] sm:min-w-[310px] p-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 shadow-md hover:shadow-2xl border border-slate-200 transition-all duration-300 hover:-translate-y-1 cursor-pointer flex items-center gap-3.5 flex-shrink-0 group/card select-none"
                 >
                   {/* College Emblem / Logo */}
                   {col.logoImg ? (
                     <img
                       src={col.logoImg}
                       alt={col.name}
-                      className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-contain bg-slate-100 p-1 flex-shrink-0 border border-slate-200 group-hover/card:scale-105 transition-transform"
+                      className="w-12 h-12 rounded-xl object-contain bg-slate-100 p-1 flex-shrink-0 border border-slate-200 group-hover/card:scale-105 transition-transform"
                     />
                   ) : (
                     <div className="flex-shrink-0 group-hover/card:scale-105 transition-transform">
@@ -836,7 +802,7 @@ export default function Home() {
             </div>
 
             {/* Right Fade Overlay + Button (>) */}
-            <div className="hidden sm:flex pointer-events-none absolute right-0 top-0 bottom-0 w-24 sm:w-28 bg-gradient-to-l from-slate-950 via-slate-950/80 to-transparent z-20 items-center justify-end pr-1 sm:pr-2">
+            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 sm:w-28 bg-gradient-to-l from-slate-950 via-slate-950/80 to-transparent z-20 flex items-center justify-end pr-1 sm:pr-2">
               <button
                 onClick={slideRight}
                 className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center flex-shrink-0 shadow-xl shadow-blue-600/40 border border-blue-400/30 transition-all hover:scale-110 active:scale-95 cursor-pointer"
@@ -951,7 +917,7 @@ export default function Home() {
 
             </div>
 
-            {/* Right Visual: User's Official Alumni Mobile App Mockup (From Image 1) */}
+            {/* Right Visual: 3D Floating Mockup Cards (Matching Image 1) */}
             <div className="lg:col-span-5 relative space-y-4">
               
               {/* Tagline in Poppins requested by user: Your Campus • Your Alumni • Your Future Network */}
@@ -961,14 +927,55 @@ export default function Home() {
                 </span>
               </div>
 
-              {/* High-Resolution Alumni App Showcase Graphic with Glow Effect */}
-              <div className="rounded-3xl overflow-hidden border border-blue-500/30 shadow-2xl bg-[#060e1d] p-2.5 sm:p-3 relative group">
-                <img
-                  src="/alumni-mockup.jpg"
-                  alt="Campus Connect Alumni Mobile Experience"
-                  className="w-full h-auto object-cover rounded-2xl shadow-xl transition-transform duration-500 group-hover:scale-[1.02]"
-                  loading="lazy"
-                />
+              {/* Floating Event Calendar Card */}
+              <div className="p-5 rounded-2xl bg-white text-slate-800 shadow-2xl border border-slate-200 transform hover:scale-105 transition-all duration-300">
+                <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
+                  <div>
+                    <h5 className="font-bold text-sm text-slate-900">Alumni Event Calendar</h5>
+                    <span className="text-[11px] text-slate-500">Upcoming Networking Meets</span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
+                    Active
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-200 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Calendar className="w-5 h-5 text-blue-600" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">Annual Alumni Meet 2026</div>
+                      <div className="text-[10px] text-slate-500">Keynote by Senior Alumni Mentors</div>
+                    </div>
+                  </div>
+                  <button className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-[10px]">
+                    Register
+                  </button>
+                </div>
+              </div>
+
+              {/* Floating Dark Dashboard Mockup (Matching right dark phone in Image 1) */}
+              <div className="p-5 rounded-2xl bg-slate-900/95 text-white shadow-2xl border border-slate-700/80 backdrop-blur-xl">
+                <div className="text-xs font-mono font-bold text-blue-400 mb-3 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>ALUMNI HUB FEATURES</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
+                  <div className="p-2.5 rounded-xl bg-slate-800/80 flex items-center gap-2">
+                    <Users className="w-3.5 h-3.5 text-blue-400" />
+                    <span>Members Directory</span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-800/80 flex items-center gap-2">
+                    <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Jobs & Referrals</span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-800/80 flex items-center gap-2">
+                    <MessageSquare className="w-3.5 h-3.5 text-violet-400" />
+                    <span>1-on-1 Mentorship</span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-800/80 flex items-center gap-2">
+                    <Bell className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Campus Notices</span>
+                  </div>
+                </div>
               </div>
 
             </div>
